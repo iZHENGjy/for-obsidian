@@ -1,4 +1,5 @@
 'use client';
+import { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { CAMPAIGN, type Continent } from '@/data/campaign';
 import type { World, Chapter } from '@/data/foundations';
@@ -24,41 +25,46 @@ export default function MapView({ progress, onStartChapter }: MapViewProps) {
       className="overflow-y-auto h-full"
       style={{ background: 'transparent' }}
     >
-      <div className="max-w-[1100px] mx-auto px-8 py-16 pb-24">
-        {/* 标题区 — 大气、Apple 风 */}
+      {/* Hero 全屏区域 */}
+      <div
+        className="hero-mesh relative flex flex-col items-center justify-center text-center"
+        style={{ minHeight: '65vh', padding: '80px 24px 60px' }}
+      >
         <motion.div
-          className="text-center mb-20"
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
           <div
-            className="inline-flex items-center gap-3 mb-5"
+            className="inline-flex items-center gap-3 mb-6"
             style={{
               fontFamily: 'var(--font-mono)',
               fontSize: '11px',
-              letterSpacing: '0.2em',
+              letterSpacing: '0.25em',
               textTransform: 'uppercase',
               color: 'var(--ink-faint)',
-              fontWeight: 500,
+              fontWeight: 600,
             }}
           >
-            <span className="w-6 h-px" style={{ background: 'var(--ink-ghost)' }} />
+            <span className="w-8 h-px" style={{ background: 'var(--ink-ghost)' }} />
             Campaign
-            <span className="w-6 h-px" style={{ background: 'var(--ink-ghost)' }} />
+            <span className="w-8 h-px" style={{ background: 'var(--ink-ghost)' }} />
           </div>
 
           <h1
             style={{
               fontFamily: 'var(--font-display)',
-              fontWeight: 500,
+              fontWeight: 600,
               fontStyle: 'italic',
-              fontSize: 'clamp(40px, 6vw, 64px)',
+              fontSize: 'clamp(44px, 7vw, 72px)',
               fontVariationSettings: '"opsz" 96',
               letterSpacing: '-0.03em',
               lineHeight: 1.05,
-              color: 'var(--ink-primary)',
-              marginBottom: '20px',
+              marginBottom: '24px',
+              background: 'linear-gradient(135deg, var(--ink-primary) 0%, var(--accent) 60%, #AF52DE 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
             }}
           >
             Chart Your Journey
@@ -68,7 +74,7 @@ export default function MapView({ progress, onStartChapter }: MapViewProps) {
             className="max-w-[520px] mx-auto"
             style={{
               color: 'var(--ink-muted)',
-              fontSize: '16px',
+              fontSize: '17px',
               lineHeight: 1.7,
               fontWeight: 400,
             }}
@@ -80,6 +86,9 @@ export default function MapView({ progress, onStartChapter }: MapViewProps) {
             Each chapter builds progressively — earn stars by typing precisely.
           </motion.p>
         </motion.div>
+      </div>
+
+      <div className="max-w-[1100px] mx-auto px-8 pb-24">
 
         {/* 大陆列表 */}
         <div className="flex flex-col gap-8">
@@ -111,9 +120,35 @@ function ContinentCard({
   onStartChapter: (ci: number, wi: number, chi: number) => void;
 }) {
   const isLocked = !cont.unlocked;
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const [tiltStyle, setTiltStyle] = useState<React.CSSProperties>({});
+
+  useEffect(() => {
+    const el = tiltRef.current;
+    if (!el || isLocked) return;
+    const handleMove = (e: MouseEvent) => {
+      const rect = el.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      setTiltStyle({
+        transform: `perspective(800px) rotateY(${x * 3}deg) rotateX(${-y * 3}deg)`,
+        transition: 'transform 0.1s ease-out',
+      });
+    };
+    const handleLeave = () => {
+      setTiltStyle({
+        transform: 'perspective(800px) rotateY(0deg) rotateX(0deg)',
+        transition: 'transform 0.5s var(--ease-spring)',
+      });
+    };
+    el.addEventListener('mousemove', handleMove);
+    el.addEventListener('mouseleave', handleLeave);
+    return () => { el.removeEventListener('mousemove', handleMove); el.removeEventListener('mouseleave', handleLeave); };
+  }, [isLocked]);
 
   return (
     <div
+      ref={tiltRef}
       className="relative overflow-hidden"
       style={{
         padding: '32px 36px 36px',
@@ -124,6 +159,7 @@ function ContinentCard({
         WebkitBackdropFilter: 'blur(12px)',
         boxShadow: 'var(--shadow-glow)',
         opacity: isLocked ? 0.65 : 1,
+        ...tiltStyle,
         transition: 'all 0.4s var(--ease-spring)',
       }}
     >
@@ -455,6 +491,9 @@ function ChapterNode({
         borderRadius: 'var(--radius-md)',
       }}
       onClick={onClick}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: locked ? 0.35 : 1, y: 0 }}
+      viewport={{ once: true }}
       whileHover={!locked ? { y: -3 } : {}}
       whileTap={!locked ? { scale: 0.97 } : {}}
       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}

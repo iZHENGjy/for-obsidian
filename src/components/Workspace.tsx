@@ -140,7 +140,7 @@ export default function Workspace({
 
           {/* 目标卡片 */}
           <motion.div
-            className="max-w-[840px] mx-auto mb-4 w-full relative"
+            className={`max-w-[840px] mx-auto mb-4 w-full relative ${isCompleted ? 'confetti-burst' : ''}`}
             style={{
               background: 'var(--bg-card)',
               border: '1px solid var(--border-hair)',
@@ -393,8 +393,11 @@ function buildTargetCodeHtml(target: string, typed: string): string {
     let cls = 'pending';
     if (i < typed.length) cls = typed[i] === tc ? 'correct' : 'incorrect';
     else if (i === typed.length) cls = 'current';
-    if (tc === '\n') { html += `<span style="${charStyles(cls)}" data-char-idx="${i}">↵</span><br>`; continue; }
-    html += `<span style="${charStyles(cls)}" data-char-idx="${i}">${tc === ' ' ? '·' : escapeHtml(tc)}</span>`;
+    // 刚正确输入的字符加弹跳动画
+    const justTyped = i === typed.length - 1 && cls === 'correct';
+    const extra = justTyped ? 'animation:charPop 0.15s ease-out;' : '';
+    if (tc === '\n') { html += `<span style="${charStyles(cls)}${extra}" data-char-idx="${i}">↵</span><br>`; continue; }
+    html += `<span style="${charStyles(cls)}${extra}" data-char-idx="${i}">${tc === ' ' ? '·' : escapeHtml(tc)}</span>`;
   }
   return html;
 }
@@ -418,7 +421,7 @@ function charStyles(cls: string): string {
   switch (cls) {
     case 'correct':   return base + 'color:var(--ink-primary);opacity:0.35;';
     case 'incorrect': return base + 'color:var(--semantic-error);background:var(--semantic-error-soft);border-bottom:1.5px wavy var(--semantic-error);border-radius:2px 2px 0 0;';
-    case 'current':   return base + 'color:#fff;background:var(--accent);border-radius:3px;box-shadow:0 0 0 2px var(--accent);';
+    case 'current':   return base + 'color:#fff;background:var(--accent);border-radius:3px;box-shadow:0 0 0 2px var(--accent);animation:cursorBlink 1s step-end infinite;';
     case 'space-incorrect': return base + 'background:var(--semantic-error-soft);border-radius:2px;';
     default:          return base + 'color:var(--ink-primary);opacity:0.2;';
   }

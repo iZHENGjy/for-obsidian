@@ -1,5 +1,6 @@
 'use client';
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CAMPAIGN } from '@/data/campaign';
 import type { World, Chapter } from '@/data/foundations';
 import { useProgress } from '@/hooks/use-progress';
@@ -306,20 +307,40 @@ export default function Home() {
       />
 
       <div className="relative overflow-hidden">
-        {view === 'map' ? (
-          <MapView progress={progress} onStartChapter={startChapter} />
-        ) : chapter && world ? (
-          <Workspace
-            chapter={chapter}
-            world={world}
-            continentTitle={cont.title}
-            exIdx={nav.exIdx}
-            typed={typing.typed}
-            isCompleted={typing.isCompleted}
-            leftOpen={leftOpen}
-            rightOpen={rightOpen}
-          />
-        ) : null}
+        <AnimatePresence mode="wait">
+          {view === 'map' ? (
+            <motion.div
+              key="map"
+              className="h-full"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <MapView progress={progress} onStartChapter={startChapter} />
+            </motion.div>
+          ) : chapter && world ? (
+            <motion.div
+              key="workspace"
+              className="h-full"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 30 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Workspace
+                chapter={chapter}
+                world={world}
+                continentTitle={cont.title}
+                exIdx={nav.exIdx}
+                typed={typing.typed}
+                isCompleted={typing.isCompleted}
+                leftOpen={leftOpen}
+                rightOpen={rightOpen}
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       <Footer

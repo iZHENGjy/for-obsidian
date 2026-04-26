@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import 'katex/dist/katex.min.css';
 import "./globals.css";
 
@@ -14,9 +15,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Google Fonts — Apple 风格字体组合 */}
+        {/* 防闪烁：在 HTML 解析时立即设置主题 */}
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(){
+            var t=localStorage.getItem('fo-theme');
+            if(t)document.documentElement.setAttribute('data-theme',t);
+            else if(window.matchMedia('(prefers-color-scheme:dark)').matches)
+              document.documentElement.setAttribute('data-theme','dark');
+          })();
+        `}} />
+        {/* Google Fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -24,7 +34,9 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

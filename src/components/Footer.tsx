@@ -45,7 +45,7 @@ export default function Footer({
         </div>
 
         <div className="flex items-center gap-4">
-          <StatPill label="CPM" value={String(cpm)} />
+          <CpmRing cpm={cpm} />
           <StatPill label="ACC" value={`${accuracy}%`} />
           <StatPill label="TIME" value={time} />
         </div>
@@ -96,6 +96,35 @@ export default function Footer({
         )}
       </AnimatePresence>
     </footer>
+  );
+}
+
+function CpmRing({ cpm, max = 200 }: { cpm: number; max?: number }) {
+  const r = 12;
+  const circumference = 2 * Math.PI * r;
+  const pct = Math.min(cpm / max, 1);
+  const offset = circumference * (1 - pct);
+
+  return (
+    <div className="flex items-center gap-1.5 px-2 py-1 rounded-full" style={{ background: 'var(--bg-soft)' }}>
+      <svg width="28" height="28" viewBox="0 0 28 28" style={{ transform: 'rotate(-90deg)' }}>
+        <circle cx="14" cy="14" r={r} fill="none" stroke="var(--border-line)" strokeWidth="2.5" />
+        <circle
+          cx="14" cy="14" r={r}
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          style={{ transition: 'stroke-dashoffset 0.3s var(--ease-spring)' }}
+        />
+      </svg>
+      <div className="flex flex-col leading-none">
+        <span style={{ fontSize: '9px', letterSpacing: '0.1em', color: 'var(--ink-faint)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>CPM</span>
+        <span style={{ color: 'var(--ink-primary)', fontWeight: 600, fontSize: '12px', fontFamily: 'var(--font-mono)' }}>{cpm}</span>
+      </div>
+    </div>
   );
 }
 
